@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NEXUS LMS FINAL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@500;700&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- CORE STYLES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 10px; }
+        body { min-height: 100vh; overflow-x: hidden; transition: background 0.4s ease; }
+
+        /* THEMES */
+        body.t-blue {
+            --bg: #f3f6fc; --panel: #ffffff; --input: #f1f5f9; --text: #1e293b; --text-muted: #64748b;
+            --accent: #3b82f6; --accent-hover: #2563eb; --border: #e2e8f0; --shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
+            --radius: 16px; --font: 'Outfit', sans-serif; --success: #10b981; --danger: #ef4444;
+        }
+        body.t-cyber {
+            --bg: #050505; --panel: #121212; --input: #1e1e1e; --text: #e2e8f0; --text-muted: #94a3b8;
+            --accent: #00e5ff; --accent-hover: #00b8cc; --border: #333; --shadow: 0 0 20px rgba(0, 229, 255, 0.15);
+            --radius: 4px; --font: 'Orbitron', monospace; --success: #00ff00; --danger: #ff0055;
+            background-image: radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.05), transparent 70%);
+        }
+        body.t-glass {
+            --bg: linear-gradient(120deg, #e0c3fc 0%, #8ec5fc 100%); --panel: rgba(255, 255, 255, 0.65);
+            --input: rgba(255, 255, 255, 0.5); --text: #2d3748; --text-muted: #4a5568; --accent: #4f46e5;
+            --accent-hover: #4338ca; --border: rgba(255, 255, 255, 0.8); --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            --radius: 24px; --font: 'Inter', sans-serif; --success: #34d399; --danger: #f87171;
+        }
+        body.t-glass .card, body.t-glass .sidebar, body.t-glass .bottom-nav {
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--border);
+        }
+
+        /* LAYOUT */
+        body { font-family: var(--font); background: var(--bg); color: var(--text); }
+        .app-container { display: flex; height: 100vh; }
+
+        .sidebar { width: 280px; background: var(--panel); border-right: 1px solid var(--border); padding: 30px 20px; display: flex; flex-direction: column; z-index: 50; transition: 0.3s; }
+        .brand { font-size: 1.5rem; font-weight: 700; color: var(--accent); margin-bottom: 40px; display: flex; align-items: center; gap: 10px; }
+        .main-view { flex: 1; padding: 30px; overflow-y: auto; position: relative; }
+        
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 70px; background: var(--panel); border-top: 1px solid var(--border); display: none; justify-content: space-around; align-items: center; z-index: 100; }
+        @media (max-width: 850px) { .sidebar { display: none; } .bottom-nav { display: flex; } .main-view { padding: 20px 20px 90px 20px; } }
+
+        /* COMPONENTS */
+        .card { background: var(--panel); border-radius: var(--radius); padding: 25px; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 20px; animation: fadeIn 0.4s ease; }
+        h2, h3 { margin-bottom: 15px; font-weight: 600; }
+        
+        input, select, textarea { width: 100%; padding: 14px; background: var(--input); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: inherit; transition: 0.3s; margin-bottom: 10px; }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        
+        .file-box { border: 2px dashed var(--border); padding: 20px; text-align: center; border-radius: var(--radius); cursor: pointer; color: var(--text-muted); transition: 0.3s; }
+        .file-box:hover { border-color: var(--accent); color: var(--accent); background: rgba(59, 130, 246, 0.05); }
+
+        .btn { width: 100%; padding: 14px; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); font-weight: 600; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; transition: 0.3s; }
+        .btn:hover { background: var(--accent-hover); transform: translateY(-2px); }
+        .btn-sec { background: transparent; border: 1px solid var(--accent); color: var(--text); }
+        .btn-danger { background: var(--danger); color: white; }
+        
+        .nav-item { padding: 14px; border-radius: var(--radius); color: var(--text-muted); cursor: pointer; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; transition: 0.2s; font-weight: 500; }
+        .nav-item.active, .nav-item:hover { background: var(--input); color: var(--accent); }
+        .bottom-nav .nav-item { flex-direction: column; gap: 5px; font-size: 0.75rem; padding: 5px; margin: 0; border-radius: 0; }
+        .bottom-nav .nav-item i { font-size: 1.4rem; }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .hidden { display: none !important; }
+        
+        /* CHAT STYLES */
+        .chat-layout { display: flex; height: 75vh; gap: 20px; }
+        .chat-list { width: 250px; border-right: 1px solid var(--border); overflow-y: auto; padding-right: 10px; }
+        .chat-area { flex: 1; display: flex; flex-direction: column; background: var(--input); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+        .chat-msgs { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .msg { max-width: 75%; padding: 12px 16px; border-radius: 12px; font-size: 0.95rem; position: relative; word-wrap: break-word; }
+        .msg-me { align-self: flex-end; background: var(--accent); color: white; border-bottom-right-radius: 2px; }
+        .msg-other { align-self: flex-start; background: var(--panel); border: 1px solid var(--border); border-bottom-left-radius: 2px; }
+        
+        @media (max-width: 768px) { .chat-layout { flex-direction: column; height: 80vh; } .chat-list { width: 100%; height: 120px; border-right: none; border-bottom: 1px solid var(--border); display: flex; gap: 10px; overflow-x: auto; } .user-pill { min-width: 140px; } }
+        
+        .user-pill { padding: 10px; border-radius: var(--radius); background: var(--panel); margin-bottom: 5px; cursor: pointer; border: 1px solid var(--border); position: relative; }
+        .user-pill.active { border-color: var(--accent); background: rgba(59, 130, 246, 0.1); }
+        .user-pill small { display: block; color: var(--text-muted); font-size: 0.8em; }
+
+        /* TABLE */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { color: var(--text-muted); font-size: 0.9em; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="t-blue">
+
+    <div id="auth-wrapper" style="display:flex; justify-content:center; align-items:center; min-height:100vh; padding:20px;">
+        <div id="screen-welcome" class="card" style="max-width:450px; width:100%; text-align:center;">
+            <h1 class="brand" style="justify-content:center;">NEXUS LMS</h1>
+            <p style="color:var(--text-muted); margin-bottom:30px;">Configuration / Настройка</p>
+
+            <h3 style="text-align:left;">1. Theme / Стиль</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:20px;">
+                <div class="file-box" onclick="setTheme('t-blue')" style="padding:10px; background:#f3f6fc;">Blue</div>
+                <div class="file-box" onclick="setTheme('t-glass')" style="padding:10px; background:linear-gradient(120deg, #e0c3fc, #8ec5fc);">Glass</div>
+                <div class="file-box" onclick="setTheme('t-cyber')" style="padding:10px; background:#111; color:white;">Cyber</div>
+            </div>
+
+            <h3 style="text-align:left;">2. Language / Язык</h3>
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-sec" onclick="setLang('ru')">Русский</button>
+                <button class="btn btn-sec" onclick="setLang('uz')">O'zbek</button>
+            </div>
+
+            <button class="btn" style="margin-top: 30px;" onclick="goToLogin()">
+                <span data-t="next">NEXT / ДАЛЕЕ</span> <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <div id="screen-auth" class="card hidden" style="max-width:400px; width:100%;">
+            <h2 id="auth-title">ВХОД</h2>
+            <div id="form-login">
+                <input type="text" id="l-user" placeholder="Login">
+                <input type="password" id="l-pass" placeholder="Password">
+                <button class="btn" style="margin-top:20px;" onclick="login()" data-t="enter">ВОЙТИ</button>
+                <p style="margin-top:15px; text-align:center; cursor:pointer; color:var(--accent);" onclick="toggleAuth('reg')" data-t="create_acc">Создать аккаунт</p>
+            </div>
+            <div id="form-reg" class="hidden">
+                <input type="text" id="r-name" placeholder="Name">
+                <input type="text" id="r-user" placeholder="Login (Unique)">
+                <input type="password" id="r-pass" placeholder="Password">
+                <select id="r-group"></select>
+                <button class="btn" style="margin-top:20px;" onclick="register()" data-t="register">РЕГИСТРАЦИЯ</button>
+                <p style="margin-top:15px; text-align:center; cursor:pointer; color:var(--text-muted);" onclick="toggleAuth('login')" data-t="back">Назад</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-interface" class="app-container hidden">
+        <aside class="sidebar">
+            <div class="brand"><i class="fas fa-layer-group"></i> NEXUS</div>
+            <div class="nav-item active" onclick="nav('dash')"><i class="fas fa-home"></i> <span data-t="nav_home">Главная</span></div>
+            <div class="nav-item" onclick="nav('chat')"><i class="fas fa-comment-alt"></i> <span data-t="nav_chat">Чат</span></div>
+            <div class="nav-item" onclick="nav('learn')"><i class="fas fa-book-open"></i> <span data-t="nav_learn">Уроки</span></div>
+            <div class="nav-item" onclick="nav('hw')"><i class="fas fa-file-signature"></i> <span data-t="nav_hw">Задания</span></div>
+            <div class="nav-item" onclick="nav('stats')"><i class="fas fa-chart-bar"></i> <span data-t="nav_stats">Статистика</span></div>
+            <div class="nav-item" id="nav-groups" onclick="nav('groups')"><i class="fas fa-users"></i> <span data-t="nav_groups">Группы</span></div>
+            <div class="nav-item" onclick="nav('settings')"><i class="fas fa-cog"></i> <span data-t="nav_settings">Настройки</span></div>
+            <div style="margin-top:auto;"><div class="nav-item" style="color:var(--text-muted);" onclick="logout()"><i class="fas fa-sign-out-alt"></i> <span data-t="logout">Выход</span></div></div>
+        </aside>
+
+        <main class="main-view">
+            <div id="view-dash" class="screen active">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2 data-t="dash_title">Дашборд</h2>
+                    <span id="user-badge" style="padding:5px 15px; background:var(--accent); color:white; border-radius:20px; font-size:0.8rem;">STUDENT</span>
+                </div>
+                <p style="color:var(--text-muted); margin-bottom:20px;" id="welcome-txt">Welcome.</p>
+
+                <div id="dash-admin" class="hidden">
+                    <h3 data-t="req_title">Заявки на регистрацию</h3>
+                    <div id="req-list" style="margin-top:10px;"></div>
+                </div>
+                <div id="dash-student" class="hidden">
+                    <h3 data-t="my_progress">Мой прогресс</h3>
+                    <div id="student-lesson-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:15px; margin-top:15px;"></div>
+                </div>
+            </div>
+
+            <div id="view-chat" class="screen">
+                <h2 data-t="nav_chat">Чат</h2>
+                <div class="card chat-layout" style="padding:0; overflow:hidden;">
+                    <div class="chat-list" id="chat-users-list" style="padding:15px; background:var(--panel);"></div>
+                    <div class="chat-area">
+                        <div style="padding:15px; border-bottom:1px solid var(--border); background:var(--panel); font-weight:bold;" id="chat-target-name">Select...</div>
+                        <div id="chat-box" class="chat-msgs"></div>
+                        <div style="padding:10px; background:var(--panel); border-top:1px solid var(--border); display:flex; gap:10px;">
+                            <button class="btn-sec" style="width:40px;" onclick="document.getElementById('chat-file').click()"><i class="fas fa-paperclip"></i></button>
+                            <input type="file" id="chat-file" hidden onchange="handleFileChat(this)">
+                            <input type="text" id="chat-in" placeholder="..." style="border:none; background:transparent;">
+                            <button class="btn" style="width:50px;" onclick="sendMsg()"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-groups" class="screen">
+                <h2 data-t="nav_groups">Управление Группами</h2>
+                <div class="card">
+                    <div style="display:flex; gap:15px;">
+                        <input type="text" id="new-group-name" placeholder="Group Name" style="margin-bottom:0;">
+                        <button class="btn" style="width:150px;" onclick="createGroup()" data-t="create">Создать</button>
+                    </div>
+                </div>
+                <div id="groups-list-container" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:15px;"></div>
+            </div>
+
+            <div id="view-stats" class="screen">
+                <h2 data-t="nav_stats">Статистика</h2>
+                <div class="card">
+                    <div id="stats-content"></div>
+                </div>
+            </div>
+
+            <div id="view-settings" class="screen">
+                <h2 data-t="nav_settings">Настройки</h2>
+                <div class="card">
+                    <h3 data-t="lang">Язык</h3>
+                    <div style="display:flex; gap:10px; margin-bottom:20px;">
+                        <button class="btn btn-sec" onclick="setLang('ru'); updateInterface()">Русский</button>
+                        <button class="btn btn-sec" onclick="setLang('uz'); updateInterface()">O'zbek</button>
+                    </div>
+                    <h3 data-t="theme">Тема</h3>
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                        <button class="btn btn-sec" onclick="setTheme('t-blue')">Blue</button>
+                        <button class="btn btn-sec" onclick="setTheme('t-glass')">Glass</button>
+                        <button class="btn btn-sec" onclick="setTheme('t-cyber')">Cyber</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-learn" class="screen">
+                <div id="learn-admin" class="hidden">
+                    <h2 data-t="lesson_builder">Конструктор уроков</h2>
+                    <div class="card">
+                        <input type="text" id="lc-title" placeholder="Title">
+                        <select id="lc-group" style="margin-bottom:15px;"></select>
+                        <div class="file-box" onclick="document.getElementById('lc-file').click()"><i class="fas fa-cloud-upload-alt"></i> <span id="lc-file-name">Attach File</span></div>
+                        <input type="file" id="lc-file" hidden onchange="handleFileSelect(this, 'lc-file-name')">
+                        <textarea id="lc-desc" rows="4" placeholder="Text content..." style="margin-top:15px;"></textarea>
+                        <button class="btn" style="margin-top:20px;" onclick="publishLesson()" data-t="publish">ОПУБЛИКОВАТЬ</button>
+                    </div>
+                </div>
+                <div id="learn-student" class="hidden">
+                    <h2 data-t="nav_learn">Уроки</h2>
+                    <p data-t="select_dash">Перейдите на Главную для выбора урока.</p>
+                </div>
+            </div>
+
+            <div id="view-hw" class="screen">
+                <h2 data-t="nav_hw">Задания</h2>
+                <div id="hw-container"></div>
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="nav('dash')"><i class="fas fa-home"></i></div>
+            <div class="nav-item" onclick="nav('chat')"><i class="fas fa-comment"></i></div>
+            <div class="nav-item" onclick="nav('learn')"><i class="fas fa-book"></i></div>
+            <div class="nav-item" onclick="nav('settings')"><i class="fas fa-cog"></i></div>
+        </nav>
+    </div>
+
+    <div id="modal-overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:200; display:none; justify-content:center; align-items:center; padding:20px;">
+        <div class="card" style="width:100%; max-width:700px; max-height:90vh; overflow-y:auto; position:relative;">
+            <button class="btn-danger" style="position:absolute; top:15px; right:15px; width:30px; height:30px; padding:0; border-radius:50%;" onclick="closeModal()">X</button>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- TRANSLATIONS ---
+        const TR = {
+            ru: {
+                next: "ДАЛЕЕ", enter: "ВОЙТИ", create_acc: "Создать аккаунт", register: "РЕГИСТРАЦИЯ", back: "Назад",
+                nav_home: "Главная", nav_chat: "Чат", nav_learn: "Уроки", nav_hw: "Задания", nav_stats: "Статистика", nav_groups: "Группы", nav_settings: "Настройки", logout: "Выход",
+                dash_title: "Дашборд", req_title: "Заявки", my_progress: "Мой прогресс",
+                create: "Создать", lang: "Язык", theme: "Тема", lesson_builder: "Конструктор", publish: "Опубликовать", select_dash: "Выберите урок на главной",
+                pending: "Ожидание", passed: "Сдано", failed: "Провалено", grade: "Оценка", upload_ans: "Загрузить ответ",
+                group_chat: "Чат Группы", direct_chat: "Личные сообщения",
+                stat_g_name: "Группа", stat_count: "Учеников", stat_avg: "Ср. Оценка"
+            },
+            uz: {
+                next: "DAVOM ETISH", enter: "KIRISH", create_acc: "Hisob yaratish", register: "RO'YXATDAN O'TISH", back: "Ortga",
+                nav_home: "Bosh sahifa", nav_chat: "Chat", nav_learn: "Darslar", nav_hw: "Vazifalar", nav_stats: "Statistika", nav_groups: "Guruhlar", nav_settings: "Sozlamalar", logout: "Chiqish",
+                dash_title: "Boshqaruv paneli", req_title: "So'rovlar", my_progress: "Mening natijalarim",
+                create: "Yaratish", lang: "Til", theme: "Mavzu", lesson_builder: "Dars konstruktori", publish: "Chop etish", select_dash: "Bosh sahifadan darsni tanlang",
+                pending: "Kutilmoqda", passed: "O'tdi", failed: "Yiqildi", grade: "Baho", upload_ans: "Javob yuklash",
+                group_chat: "Guruh Chati", direct_chat: "Shaxsiy xabar",
+                stat_g_name: "Guruh", stat_count: "O'quvchilar", stat_avg: "O'rtacha baho"
+            }
+        };
+
+        // --- CORE LOGIC ---
+        const DB_KEY = 'nexus_ultra_final_v5';
+        const BAD_WORDS = /fuck|shit|bitch|jalab|kot|ahmoq/gi;
+        
+        let db = JSON.parse(localStorage.getItem(DB_KEY)) || { users: [], groups: ['General'], lessons: [], chats: [], homeworks: [] };
+        let currentUser = null;
+        let activeChatTarget = null; 
+        let activeChatType = 'direct'; 
+        let tempFile = null;
+        let curLang = 'ru';
+
+        function t(key) { return TR[curLang][key] || key; }
+        function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+        function setTheme(thm) { document.body.className = thm; }
+        function setLang(l) { curLang = l; }
+        
+        function updateInterface() {
+            document.querySelectorAll('[data-t]').forEach(el => {
+                el.innerText = t(el.getAttribute('data-t'));
+            });
+            if(currentUser) {
+                if(currentUser.role==='admin') renderAdminDash();
+                nav(document.querySelector('.screen.active').id.replace('view-',''));
+            }
+        }
+
+        function goToLogin() {
+            document.getElementById('screen-welcome').classList.add('hidden');
+            document.getElementById('screen-auth').classList.remove('hidden');
+            updateInterface();
+        }
+
+        function toggleAuth(mode) {
+            document.getElementById('form-login').classList.toggle('hidden', mode!=='login');
+            document.getElementById('form-reg').classList.toggle('hidden', mode!=='reg');
+            if(mode==='reg') {
+                const s = document.getElementById('r-group'); s.innerHTML='';
+                db.groups.forEach(g => s.innerHTML+=`<option value="${g}">${g}</option>`);
+            }
+        }
+
+        function register() {
+            const name=document.getElementById('r-name').value, login=document.getElementById('r-user').value, pass=document.getElementById('r-pass').value, group=document.getElementById('r-group').value;
+            if(!name || !login || !pass) return alert("Error");
+            if(db.users.find(u=>u.login===login)) return alert("Taken");
+            db.users.push({name, login, pass, group, status:'pending'}); saveDB();
+            alert("Wait for admin"); toggleAuth('login');
+        }
+
+        function login() {
+            const u=document.getElementById('l-user').value, p=document.getElementById('l-pass').value;
+            if(u==='Shuhratovbobur' && p==='4348888b') {
+                currentUser={name:'Admin', login:'admin', role:'admin', group:'All'};
+                startApp(); return;
+            }
+            const user=db.users.find(x=>x.login===u && x.pass===p);
+            if(user && user.status!=='pending') {
+                currentUser={...user, role:'student'}; startApp();
+            } else { alert("Error or Pending"); }
+        }
+
+        function startApp() {
+            document.getElementById('auth-wrapper').classList.add('hidden');
+            document.getElementById('app-interface').classList.remove('hidden');
+            document.getElementById('user-badge').innerText = currentUser.role.toUpperCase();
+            
+            if(currentUser.role==='admin') {
+                document.getElementById('dash-admin').classList.remove('hidden');
+                document.getElementById('nav-groups').classList.remove('hidden');
+                document.getElementById('learn-admin').classList.remove('hidden');
+            } else {
+                document.getElementById('dash-student').classList.remove('hidden');
+                document.getElementById('nav-groups').classList.add('hidden');
+                document.getElementById('learn-student').classList.remove('hidden');
+                renderStudentDash();
+            }
+            updateInterface();
+            nav('dash');
+        }
+
+        function nav(id) {
+            document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+            document.getElementById('view-'+id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+            
+            if(id==='chat') renderChatList();
+            if(id==='groups') renderGroups();
+            if(id==='learn' && currentUser.role==='admin') loadGroupsSelect2();
+            if(id==='hw') renderHW();
+            if(id==='stats') renderStats();
+        }
+
+        function renderAdminDash() {
+            const l = document.getElementById('req-list'); l.innerHTML='';
+            db.users.filter(u=>u.status==='pending').forEach(u=>{
+                l.innerHTML+=`<div class="card" style="display:flex; justify-content:space-between; padding:10px;"><b>${u.name}</b> <button class="btn" style="width:auto" onclick="approve('${u.login}')">V</button></div>`;
+            });
+        }
+        function approve(l) { db.users.find(u=>u.login===l).status='approved'; saveDB(); renderAdminDash(); }
+
+        // --- STATS ---
+        function renderStats() {
+            const c = document.getElementById('stats-content');
+            if(currentUser.role==='admin') {
+                let html = `<table><thead><tr><th>${t('stat_g_name')}</th><th>${t('stat_count')}</th><th>${t('stat_avg')}</th></tr></thead><tbody>`;
+                db.groups.forEach(g => {
+                    const students = db.users.filter(u=>u.group===g);
+                    const grades = db.homeworks.filter(h=>students.find(s=>s.login===h.studentLogin) && h.grade).map(h=>parseInt(h.grade));
+                    const avg = grades.length ? (grades.reduce((a,b)=>a+b,0)/grades.length).toFixed(1) : '-';
+                    html += `<tr><td>${g}</td><td>${students.length}</td><td>${avg}</td></tr>`;
+                });
+                html += '</tbody></table>';
+                c.innerHTML = html;
+            } else {
+                const myHw = db.homeworks.filter(h=>h.studentLogin===currentUser.login && h.grade);
+                const avg = myHw.length ? (myHw.reduce((a,b)=>a+parseInt(b.grade),0)/myHw.length).toFixed(1) : 0;
+                c.innerHTML = `<div style="text-align:center"><h1>${avg}</h1><p>${t('stat_avg')}</p></div>`;
+            }
+        }
+
+        // --- CHAT ---
+        function renderChatList() {
+            const l = document.getElementById('chat-users-list'); l.innerHTML='';
+            
+            // 1. GROUPS LIST
+            if(currentUser.role === 'admin') {
+                l.innerHTML += `<div style="padding:5px; color:var(--text-muted); font-size:0.8em; text-transform:uppercase;">${t('group_chat')}</div>`;
+                db.groups.forEach(g => {
+                    l.innerHTML += `<div class="user-pill ${activeChatTarget===g && activeChatType==='group'?'active':''}" onclick="openChat('${g}', '${g}', 'group')"><b>${g}</b></div>`;
+                });
+                l.innerHTML += `<hr style="margin:10px 0; border-color:var(--border)">`;
+            } else {
+                // Student sees their group
+                l.innerHTML += `<div class="user-pill ${activeChatType==='group'?'active':''}" onclick="openChat('${currentUser.group}', '${currentUser.group}', 'group')"><b>${t('group_chat')}</b><br><small>${currentUser.group}</small></div><hr style="margin:5px 0; border-color:var(--border)">`;
+            }
+
+            // 2. USERS (Direct)
+            l.innerHTML += `<div style="padding:5px; color:var(--text-muted); font-size:0.8em; text-transform:uppercase;">${t('direct_chat')}</div>`;
+            const users = currentUser.role==='admin' ? db.users.filter(u=>u.status==='approved') : [{name:'Admin', login:'admin'}];
+            users.forEach(u=>{
+                l.innerHTML+=`<div class="user-pill ${activeChatTarget===u.login && activeChatType==='direct'?'active':''}" onclick="openChat('${u.login}', '${u.name}', 'direct')"><b>${u.name}</b><br><small>@${u.login}</small></div>`;
+            });
+        }
+
+        function openChat(targetId, targetName, type) {
+            activeChatTarget = targetId; activeChatType = type;
+            document.getElementById('chat-target-name').innerText = targetName;
+            renderMessages(); renderChatList();
+        }
+
+        function renderMessages() {
+            const b=document.getElementById('chat-box'); b.innerHTML='';
+            const msgs = db.chats.filter(m => {
+                if(activeChatType==='group') return m.type==='group' && m.to===activeChatTarget;
+                return m.type!=='group' && ((m.from===currentUser.login && m.to===activeChatTarget) || (m.from===activeChatTarget && m.to===currentUser.login));
+            });
+            msgs.forEach(m=>{
+                const isMe = m.from===currentUser.login;
+                let c = m.content; if(m.format==='file') c = `<a href="${c}" download style="color:white">📎 File</a>`;
+                b.innerHTML+=`<div class="msg ${isMe?'msg-me':'msg-other'}">${!isMe && activeChatType==='group'?`<small>${m.senderName}</small><br>`:''}${c}</div>`;
+            });
+            b.scrollTop = b.scrollHeight;
+        }
+
+        function sendMsg() {
+            const txt = document.getElementById('chat-in').value;
+            if(BAD_WORDS.test(txt)) return alert("Bad word!");
+            if(txt) { pushMsg(txt, 'text'); document.getElementById('chat-in').value=''; }
+        }
+        function handleFileChat(i) {
+            const r=new FileReader(); r.onload=(e)=>pushMsg(e.target.result, 'file'); r.readAsDataURL(i.files[0]);
+        }
+        function pushMsg(content, format) {
+            if(!activeChatTarget) return;
+            db.chats.push({
+                id:Date.now(), from:currentUser.login, to:activeChatTarget, 
+                senderName:currentUser.name, content, format, type:activeChatType
+            }); saveDB(); renderMessages();
+        }
+
+        // --- LESSONS & HW ---
+        function renderStudentDash() {
+            const g=document.getElementById('student-lesson-grid'); g.innerHTML='';
+            db.lessons.filter(l=>l.group===currentUser.group).forEach(l=>{
+                g.innerHTML+=`<div class="card" onclick="openLesson(${l.id})"><h4>${l.title}</h4></div>`;
+            });
+        }
+        
+        function openLesson(id) {
+            const l=db.lessons.find(x=>x.id===id);
+            const hw = db.homeworks.find(h=>h.lid===id && h.studentLogin===currentUser.login);
+            let statusHtml = '';
+            
+            // LOGIC: Check HW Status
+            if(hw) {
+                if(hw.grade && parseInt(hw.grade) >= 3) {
+                    statusHtml = `<div style="color:var(--success); font-weight:bold; border:1px solid var(--success); padding:10px; border-radius:8px;">✅ ${t('passed')}: ${hw.grade}</div>`;
+                } else if (hw.grade && parseInt(hw.grade) < 3) {
+                     statusHtml = `<div style="color:var(--danger); font-weight:bold; margin-bottom:10px;">❌ ${t('failed')}: ${hw.grade}. Re-upload:</div>
+                     <input type="file" onchange="submitHW(${id}, this)">`;
+                } else {
+                    statusHtml = `<div style="color:orange; font-weight:bold;">⏳ ${t('pending')}</div>`;
+                }
+            } else {
+                statusHtml = `<div class="file-box" onclick="document.getElementById('hwf-${id}').click()">${t('upload_ans')}</div><input type="file" id="hwf-${id}" hidden onchange="submitHW(${id}, this)">`;
+            }
+
+            let media=''; if(l.file) media=`<a href="${l.file}" download class="btn" style="margin-bottom:15px">Download Material</a>`;
+
+            document.getElementById('modal-content').innerHTML = `<h2>${l.title}</h2>${media}<p>${l.desc}</p><hr style="margin:20px 0; border-color:var(--border)"><h3>Homework</h3>${statusHtml}`;
+            document.getElementById('modal-overlay').style.display='flex';
+        }
+
+        function submitHW(lid, inp) {
+            const r=new FileReader(); r.onload=(e)=>{
+                // Remove old if exists (re-upload)
+                db.homeworks = db.homeworks.filter(h=> !(h.lid===lid && h.studentLogin===currentUser.login));
+                db.homeworks.push({id:Date.now(), lid, studentLogin:currentUser.login, studentName:currentUser.name, file:e.target.result, grade:null});
+                saveDB(); alert("Uploaded"); closeModal();
+            }; r.readAsDataURL(inp.files[0]);
+        }
+
+        function renderHW() {
+            const c=document.getElementById('hw-container'); c.innerHTML='';
+            if(currentUser.role==='admin') {
+                db.homeworks.forEach(h=>{
+                    const l=db.lessons.find(x=>x.id===h.lid);
+                    c.innerHTML+=`<div class="card"><h4>${h.studentName} - ${l?l.title:'?'}</h4><a href="${h.file}" download class="btn-sec" style="display:inline-block; padding:5px;">File</a> <input type="number" id="g-${h.id}" value="${h.grade||''}" style="width:60px"> <button class="btn" style="width:auto" onclick="grade(${h.id})">OK</button></div>`;
+                });
+            } else {
+                db.homeworks.filter(h=>h.studentLogin===currentUser.login).forEach(h=>{
+                    c.innerHTML+=`<div class="card">Status: <b>${h.grade?h.grade:'Pending'}</b></div>`;
+                });
+            }
+        }
+        function grade(id) { db.homeworks.find(x=>x.id===id).grade=document.getElementById('g-'+id).value; saveDB(); alert("Graded"); }
+        function closeModal() { document.getElementById('modal-overlay').style.display='none'; }
+        function logout() { location.reload(); }
+        
+        // Admin Helpers
+        function createGroup(){const n=document.getElementById('new-group-name').value; if(n && !db.groups.includes(n)) {db.groups.push(n); saveDB(); renderGroups();}}
+        function renderGroups(){const c=document.getElementById('groups-list-container'); c.innerHTML=db.groups.map(g=>`<div class="card">${g}</div>`).join('');}
+        function loadGroupsSelect2(){const s=document.getElementById('lc-group'); s.innerHTML=db.groups.map(g=>`<option>${g}</option>`).join('');}
+        function handleFileSelect(i,s){const r=new FileReader(); r.onload=(e)=>tempFile=e.target.result; r.readAsDataURL(i.files[0]); document.getElementById(s).innerText="Attached";}
+        function publishLesson(){const t=document.getElementById('lc-title').value, g=document.getElementById('lc-group').value; if(t){db.lessons.push({id:Date.now(), title:t, desc:document.getElementById('lc-desc').value, group:g, file:tempFile}); saveDB(); alert("OK"); tempFile=null;}}
+
+    </script>
+</body>
+</html>
